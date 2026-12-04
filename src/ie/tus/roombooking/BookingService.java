@@ -25,8 +25,7 @@ public class BookingService {
     
     public boolean cancelBooking(User user, int bookingId) {
         for (Booking booking : bookings) {
-            if (booking.getId() == bookingId
-                    && booking.getUser().getUsername().equals(user.getUsername())) {
+            if (booking.getId() == bookingId && belongsTo(booking, user)) {
                 bookings.remove(booking);
                 booking.getRoom().removeBookedSlot(booking.getSlot());
                 return true;
@@ -38,12 +37,15 @@ public class BookingService {
     public List<Booking> getBookingsFor(User user) {
         List<Booking> result = new ArrayList<>();
         for (Booking booking : bookings) {
-            if (booking.getUser().getUsername().equals(user.getUsername())) {
+            if (belongsTo(booking, user)) {
                 result.add(booking);
             }
         }
         result.sort(Comparator.comparing((Booking b) -> b.getSlot().getDate())
                 .thenComparingInt(b -> b.getSlot().getStartHour()));
         return result;
+    }
+    private boolean belongsTo(Booking booking, User user) {
+        return booking.getUser().getUsername().equals(user.getUsername());
     }
 }
