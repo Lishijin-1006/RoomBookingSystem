@@ -203,4 +203,17 @@ public class BookingServiceTest {
 
         assertTrue(service.getBookingsFor(user).isEmpty());
     }
+    
+    // Bug fix: invalid time must be reported even if the room is booked
+
+    @Test
+    void invalidTimeIsReportedEvenWhenRoomIsBooked() {
+        BookingService service = new BookingService();
+        User user = new User("student1", "pass123");
+        Room room = new Room("J1007", 30);
+        service.createBooking(user, room, new TimeSlot("2026-11-10", 9, 11));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.createBooking(user, room, new TimeSlot("2026-11-10", 10, 10)));
+    }
 }
